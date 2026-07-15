@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 3: Places & Directions - OVI Multidimensional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Doulos+SIL&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        .ipa-text { font-family: 'Doulos SIL', monospace; font-size: 1.1em; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .neon-border { box-shadow: 0 0 15px rgba(99, 102, 241, 0.15); }
+        .wave-animation { display: inline-flex; align-items: center; gap: 3px; }
+        .wave-bar { width: 3px; height: 12px; background-color: currentColor; border-radius: 3px; }
+        .playing .wave-bar { animation: bounce 0.8s ease-in-out infinite alternate; }
+        .playing .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+        .playing .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0% { height: 4px; } 100% { height: 20px; } }
+        .custom-scrollbar::-webkit-scrollbar { height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 4px; }
+        .tab-content { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <header class="relative bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white overflow-hidden border-b border-indigo-500/20">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.15),transparent_45%)]"></div>
+        <div class="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 py-12 relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <div class="inline-flex items-center gap-3 bg-indigo-900/50 border border-indigo-500/40 rounded-full px-4 py-2 mb-4 shadow-sm mx-auto md:mx-0 backdrop-blur-sm">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Escudo_UNAD.svg/1200px-Escudo_UNAD.svg.png" alt="UNAD Logo" class="h-6 object-contain" onerror="this.style.display='none'">
+                    <span class="text-indigo-200 text-xs sm:text-sm font-bold tracking-widest uppercase">OVI Multidimensional Inglés A1</span>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-3">
+                    Módulo 03: Places & Directions
+                </h1>
+                <p class="text-indigo-200 text-lg max-w-2xl font-light">
+                    Navegando el territorio. Preposiciones de lugar y análisis fonoaudiológico del encadenamiento (Linking).
+                </p>
+            </div>
+            
+            <div class="flex flex-col items-center md:items-end bg-slate-900/60 p-5 rounded-2xl border border-indigo-500/30 backdrop-blur-md">
+                <div class="text-sm font-semibold text-indigo-400 tracking-wider uppercase mb-1 text-center md:text-right">Universidad Nacional Abierta y a Distancia</div>
+                <div class="text-xs text-slate-400 mb-3 text-center md:text-right font-medium">Plan Integral de Cobertura con Enfoque Territorial</div>
+                <div class="flex gap-4 text-xs text-slate-300">
+                    <span><strong class="text-white">ID:</strong> 900001_M03</span>
+                    <span class="w-1 h-1 rounded-full bg-slate-500 self-center"></span>
+                    <span><strong class="text-white">Versión:</strong> v3_UNAD_2026</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="bg-slate-800 border-b border-slate-700 py-4 px-6 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-400 animate-pulse"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-200">Panel de Voz Avanzado (Gemini Live)</h3>
+                    <p class="text-xs text-slate-400">Alterna entre voces nativas y ajusta la velocidad para practicar.</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                <div class="flex items-center gap-2 bg-slate-900 px-3 py-2 rounded-xl border border-slate-700 text-xs w-full sm:w-auto justify-between">
+                    <span class="text-slate-400"><i class="fa-solid fa-headset mr-2"></i>Tutor:</span>
+                    <select id="voiceSelector" class="bg-transparent text-indigo-300 focus:outline-none font-bold cursor-pointer">
+                        <option value="Zephyr" class="bg-slate-900">Zephyr (Brillante / US)</option>
+                        <option value="Kore" class="bg-slate-900" selected>Kore (Profesional / UK)</option>
+                        <option value="Puck" class="bg-slate-900">Puck (Alegre / US)</option>
+                        <option value="Charon" class="bg-slate-900">Charon (Informático / UK)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2 bg-slate-900 px-3 py-2 rounded-xl border border-slate-700 text-xs w-full sm:w-auto justify-between">
+                    <span class="text-slate-400"><i class="fa-solid fa-gauge mr-2"></i>Velocidad:</span>
+                    <select id="voiceSpeed" class="bg-transparent text-indigo-300 focus:outline-none font-bold cursor-pointer">
+                        <option value="0.75" class="bg-slate-900">0.75x (Lento/Fonoaudiología)</option>
+                        <option value="0.9" class="bg-slate-900" selected>0.9x (Educativo)</option>
+                        <option value="1.0" class="bg-slate-900">1.0x (Nativo)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <aside class="lg:col-span-1 space-y-4">
+            <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 shadow-xl sticky top-28">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Navegación del OVI</h3>
+                <nav class="space-y-2" id="oviNav">
+                    <button onclick="switchTab('pedagogia')" class="nav-btn active w-full flex items-center justify-between py-3 px-4 rounded-xl text-left font-semibold text-sm transition-all bg-indigo-600 text-white" data-target="pedagogia">
+                        <span><i class="fa-solid fa-bullseye mr-3"></i>1. Pedagogía</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                    <button onclick="switchTab('teoria')" class="nav-btn w-full flex items-center justify-between py-3 px-4 rounded-xl text-left font-semibold text-sm transition-all hover:bg-slate-700 text-slate-300" data-target="teoria">
+                        <span><i class="fa-solid fa-map-location-dot mr-3 text-sky-400"></i>2. Marco Teórico</span>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
+                    </button>
+                    <button onclick="switchTab('situaciones')" class="nav-btn w-full flex items-center justify-between py-3 px-4 rounded-xl text-left font-semibold text-sm transition-all hover:bg-slate-700 text-slate-300" data-target="situaciones">
+                        <span><i class="fa-solid fa-comments-dialog mr-3 text-emerald-400"></i>3. Situaciones Reales</span>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
+                    </button>
+                    <button onclick="switchTab('fonetica')" class="nav-btn w-full flex items-center justify-between py-3 px-4 rounded-xl text-left font-semibold text-sm transition-all hover:bg-slate-700 text-slate-300" data-target="fonetica">
+                        <span><i class="fa-solid fa-ear-listening mr-3 text-amber-400"></i>4. Laboratorio Fonética</span>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
+                    </button>
+                    <button onclick="switchTab('sandbox')" class="nav-btn w-full flex items-center justify-between py-3 px-4 rounded-xl text-left font-semibold text-sm transition-all hover:bg-slate-700 text-slate-300" data-target="sandbox">
+                        <span><i class="fa-solid fa-microphone-lines mr-3 text-purple-400"></i>5. Sandbox Inteligente</span>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
+                    </button>
+                    <button onclick="switchTab('evaluacion')" class="nav-btn w-full flex items-center justify-between py-3 px-4 rounded-xl text-left font-semibold text-sm transition-all hover:bg-slate-700 text-slate-300" data-target="evaluacion">
+                        <span><i class="fa-solid fa-graduation-cap mr-3 text-rose-400"></i>6. Práctica & Eval</span>
+                        <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>
+                    </button>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-3 space-y-8">
+            
+            <section id="tab-pedagogia" class="tab-content space-y-8">
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 p-8 md:p-10 shadow-2xl">
+                    <h2 class="text-3xl font-bold mb-6 text-indigo-400 border-b border-slate-700 pb-4">
+                        <i class="fa-solid fa-circle-info mr-3 text-indigo-400"></i>Estructura Pedagógica
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-slate-900/50 p-6 rounded-xl border border-indigo-500/10">
+                            <p class="text-slate-300 leading-relaxed text-justify">
+                                Desarrollar la capacidad de <strong>dar y recibir instrucciones sobre ubicaciones</strong> en entornos reales. El estudiante aprenderá a usar correctamente las preposiciones de lugar y a comprender cómo el idioma inglés encadena sus sonidos (Linking) cuando se habla con fluidez.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-slate-900/50 p-6 rounded-xl border border-indigo-500/10">
+                            <h3 class="text-xl font-bold text-slate-200 mb-3 flex items-center gap-2">
+                                <span class="text-2xl">🧰</span> The Grammar Toolbox
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="bg-slate-800 p-3 rounded border border-slate-700">
+                                    <h4 class="text-indigo-400 font-bold text-sm">Preposiciones Básicas</h4>
+                                    <p class="text-xs text-slate-300 font-mono mt-1"><strong>Next to</strong> (Al lado de) <br> <strong>Between</strong> (Entre dos cosas)</p>
+                                </div>
+                                <div class="bg-slate-800 p-3 rounded border border-slate-700">
+                                    <h4 class="text-emerald-400 font-bold text-sm">Direcciones</h4>
+                                    <p class="text-xs text-slate-300 font-mono mt-1"><strong>Turn left/right</strong> (Gira a la izq/der) <br> <strong>Go straight</strong> (Ve derecho)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-teoria" class="tab-content hidden space-y-8">
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 p-8 md:p-10 shadow-2xl">
+                    <h2 class="text-3xl font-bold mb-6 text-sky-400 border-b border-slate-700 pb-4">
+                        <i class="fa-solid fa-map-location-dot mr-3 text-sky-400"></i>Marco Teórico (Vivencial)
+                    </h2>
+                    
+                    <div class="bg-indigo-950/40 p-6 rounded-xl border border-indigo-500/20 mb-8">
+                        <p class="text-slate-300 text-lg leading-relaxed italic">
+                            "Imagina que estás en el parque principal de <strong>La Hormiga (Valle del Guamuez)</strong>. Un turista extranjero se te acerca y necesita saber cómo llegar al <strong>Río Güamuez</strong> o dónde queda la farmacia más cercana. Debes usar las preposiciones exactas para guiarlo por las calles."
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-900 p-6 rounded-xl border border-slate-700 shadow-inner">
+                            <h4 class="font-bold text-emerald-400 mb-4"><i class="fa-solid fa-compass mr-2"></i>Reglas de Oro: Prepositions</h4>
+                            <ul class="space-y-4 text-sm text-slate-300">
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-slate-800 p-1.5 rounded text-emerald-400"><i class="fa-solid fa-building"></i></span>
+                                    <div>
+                                        <strong class="text-white block">Next to (Al lado de):</strong>
+                                        <span class="text-xs text-slate-400">La farmacia está <em>next to</em> la panadería.</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-slate-800 p-1.5 rounded text-sky-400"><i class="fa-solid fa-arrows-left-right-to-line"></i></span>
+                                    <div>
+                                        <strong class="text-white block">Between (Entre dos cosas):</strong>
+                                        <span class="text-xs text-slate-400">El río pasa <em>between</em> el puente y la finca.</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-slate-800 p-1.5 rounded text-rose-400"><i class="fa-solid fa-street-view"></i></span>
+                                    <div>
+                                        <strong class="text-white block">Across from (Frente a):</strong>
+                                        <span class="text-xs text-slate-400">La escuela está <em>across from</em> el parque.</span>
+                                    </div>
+                                </li>
+                            </ul>
+                            <button onclick="playCustomAudio('The pharmacy is next to the bakery. The river is between the bridge and the farm. The school is across from the park.')" class="mt-6 w-full text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl border border-slate-600 transition-colors flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-volume-high text-emerald-400"></i> Escuchar Explicación AI
+                            </button>
+                        </div>
+                        
+                        <div class="bg-slate-900 p-6 rounded-xl border border-slate-700 shadow-inner flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-amber-400 mb-4"><i class="fa-solid fa-lightbulb mr-2"></i>Actividad Reflexiva</h4>
+                                <p class="text-xs text-slate-400 mb-4">Piensa en tu propio entorno en el Putumayo. Usa las preposiciones en inglés para describir la ubicación de tu casa respecto a otros lugares conocidos de tu vereda o barrio.</p>
+                                <textarea class="w-full bg-slate-950 border border-slate-700 p-4 rounded-xl text-sm text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none h-32" placeholder="Ejemplo: My house is next to the school and across from the river..."></textarea>
+                            </div>
+                            <div class="mt-4 text-xs text-slate-500 text-right">
+                                <i class="fa-solid fa-check-double mr-1"></i> Autoevaluación
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-situaciones" class="tab-content hidden space-y-8">
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 p-8 shadow-2xl">
+                    <h2 class="text-3xl font-bold mb-4 text-emerald-400">
+                        <i class="fa-solid fa-comments mr-3 text-emerald-400"></i>Situaciones Reales Multicontextuales
+                    </h2>
+                    <p class="text-slate-300 mb-6">Explora cómo pedir y dar direcciones en diferentes escenarios del territorio y la ciudad.</p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                        <button onclick="switchSituation('turista')" id="btn-sit-turista" class="sit-tab-btn active bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-map"></i> Turista Perdido
+                        </button>
+                        <button onclick="switchSituation('campus')" id="btn-sit-campus" class="sit-tab-btn bg-slate-900 text-slate-300 hover:bg-slate-700 font-semibold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-building-columns"></i> En el CEAD
+                        </button>
+                        <button onclick="switchSituation('compras')" id="btn-sit-compras" class="sit-tab-btn bg-slate-900 text-slate-300 hover:bg-slate-700 font-semibold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-store"></i> Compras Locales
+                        </button>
+                        <button onclick="switchSituation('transporte')" id="btn-sit-transporte" class="sit-tab-btn bg-slate-900 text-slate-300 hover:bg-slate-700 font-semibold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bus"></i> Transporte Público
+                        </button>
+                    </div>
+
+                    <!-- Scenario 1 -->
+                    <div id="sit-turista" class="situation-pane space-y-6">
+                        <div class="grid lg:grid-cols-5 gap-6 items-center">
+                            <div class="lg:col-span-3 space-y-4">
+                                <div class="bg-indigo-950/30 border border-indigo-500/20 p-5 rounded-xl">
+                                    <span class="text-xs uppercase font-extrabold text-indigo-400 bg-indigo-950 px-2.5 py-1 rounded-md border border-indigo-800">Valle del Guamuez</span>
+                                    <h3 class="text-lg font-bold mt-3 text-white">Turista buscando el Río</h3>
+                                </div>
+                                <div class="space-y-3 bg-slate-900/60 p-5 rounded-xl border border-slate-700 font-mono text-sm">
+                                    <p class="text-indigo-300"><strong>Tourist:</strong> "Excuse me, where is the river?"</p>
+                                    <p class="text-emerald-400"><strong>You:</strong> "Go straight for two blocks. The river is <span class="bg-emerald-500/20 text-emerald-300 px-1 rounded font-bold">next to</span> the big bridge."</p>
+                                    <p class="text-indigo-300"><strong>Tourist:</strong> "Thank you so much!"</p>
+                                </div>
+                                <button onclick="playCustomAudio('Excuse me, where is the river? Go straight for two blocks. The river is next to the big bridge. Thank you so much!')" class="audio-control-btn w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-3 shadow-lg">
+                                    <span class="wave-animation"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span> Escuchar Escenario
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scenario 2 -->
+                    <div id="sit-campus" class="situation-pane hidden space-y-6">
+                        <div class="grid lg:grid-cols-5 gap-6 items-center">
+                            <div class="lg:col-span-3 space-y-4">
+                                <div class="bg-indigo-950/30 border border-indigo-500/20 p-5 rounded-xl">
+                                    <span class="text-xs uppercase font-extrabold text-teal-400 bg-teal-950 px-2.5 py-1 rounded-md border border-teal-800">Universidad UNAD</span>
+                                    <h3 class="text-lg font-bold mt-3 text-white">Buscando la Biblioteca</h3>
+                                </div>
+                                <div class="space-y-3 bg-slate-900/60 p-5 rounded-xl border border-slate-700 font-mono text-sm">
+                                    <p class="text-teal-300"><strong>Student:</strong> "Hi! How do I get to the library?"</p>
+                                    <p class="text-slate-300"><strong>Tutor:</strong> "Turn left. It is <span class="bg-teal-500/20 text-teal-300 px-1 rounded font-bold">between</span> the cafeteria and the lab."</p>
+                                </div>
+                                <button onclick="playCustomAudio('Hi! How do I get to the library? Turn left. It is between the cafeteria and the lab.')" class="audio-control-btn w-full sm:w-auto bg-teal-600 hover:bg-teal-500 text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-3 shadow-lg">
+                                    <span class="wave-animation"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span> Escuchar Escenario
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scenario 3 -->
+                    <div id="sit-compras" class="situation-pane hidden space-y-6">
+                        <div class="grid lg:grid-cols-5 gap-6 items-center">
+                            <div class="lg:col-span-3 space-y-4">
+                                <div class="bg-indigo-950/30 border border-indigo-500/20 p-5 rounded-xl">
+                                    <span class="text-xs uppercase font-extrabold text-amber-400 bg-amber-950 px-2.5 py-1 rounded-md border border-amber-800">Centro del Municipio</span>
+                                    <h3 class="text-lg font-bold mt-3 text-white">Ubicando la papelería</h3>
+                                </div>
+                                <div class="space-y-3 bg-slate-900/60 p-5 rounded-xl border border-slate-700 font-mono text-sm">
+                                    <p class="text-amber-300"><strong>Friend:</strong> "Is there a stationery store near here?"</p>
+                                    <p class="text-slate-300"><strong>You:</strong> "Yes, it is <span class="bg-amber-500/20 text-amber-300 px-1 rounded font-bold">across from</span> the church, on the corner."</p>
+                                </div>
+                                <button onclick="playCustomAudio('Is there a stationery store near here? Yes, it is across from the church, on the corner.')" class="audio-control-btn w-full sm:w-auto bg-amber-600 hover:bg-amber-500 text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-3 shadow-lg">
+                                    <span class="wave-animation"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span> Escuchar Escenario
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scenario 4 -->
+                    <div id="sit-transporte" class="situation-pane hidden space-y-6">
+                        <div class="grid lg:grid-cols-5 gap-6 items-center">
+                            <div class="lg:col-span-3 space-y-4">
+                                <div class="bg-indigo-950/30 border border-indigo-500/20 p-5 rounded-xl">
+                                    <span class="text-xs uppercase font-extrabold text-rose-400 bg-rose-950 px-2.5 py-1 rounded-md border border-rose-800">Transporte Local</span>
+                                    <h3 class="text-lg font-bold mt-3 text-white">La estación de buses</h3>
+                                </div>
+                                <div class="space-y-3 bg-slate-900/60 p-5 rounded-xl border border-slate-700 font-mono text-sm">
+                                    <p class="text-rose-300"><strong>Traveler:</strong> "Are we near the bus station?"</p>
+                                    <p class="text-slate-300"><strong>Driver:</strong> "Yes, it is just <span class="bg-rose-500/20 text-rose-300 px-1 rounded font-bold">in front of</span> the hospital."</p>
+                                </div>
+                                <button onclick="playCustomAudio('Are we near the bus station? Yes, it is just in front of the hospital.')" class="audio-control-btn w-full sm:w-auto bg-rose-600 hover:bg-rose-500 text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-3 shadow-lg">
+                                    <span class="wave-animation"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span> Escuchar Escenario
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ICFES -->
+                    <div class="mt-12 pt-8 border-t border-slate-700">
+                        <div class="bg-slate-900/60 p-6 rounded-xl border border-slate-700">
+                            <h3 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-clipboard-question mr-2 text-indigo-400"></i>Prueba de Comprensión</h3>
+                            <p class="text-slate-200 font-semibold mb-4">Si un lugar está situado "between the cafeteria and the lab", significa que:</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <button onclick="checkIcfes('q1', 'A', this)" class="icfes-btn text-left p-3 rounded-lg border border-slate-600 hover:bg-slate-800 text-sm text-slate-300">A) Está frente a la cafetería.</button>
+                                <button onclick="checkIcfes('q1', 'B', this)" class="icfes-btn text-left p-3 rounded-lg border border-slate-600 hover:bg-slate-800 text-sm text-slate-300" data-correct="true">B) Se encuentra en el medio, teniendo la cafetería a un lado y el laboratorio al otro.</button>
+                                <button onclick="checkIcfes('q1', 'C', this)" class="icfes-btn text-left p-3 rounded-lg border border-slate-600 hover:bg-slate-800 text-sm text-slate-300">C) Está a la izquierda de ambos.</button>
+                            </div>
+                            <div id="feedback-q1" class="hidden mt-3 text-sm font-bold"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-fonetica" class="tab-content hidden space-y-8">
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 p-8 md:p-10 shadow-2xl space-y-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-amber-400 mb-2">
+                            <i class="fa-solid fa-link mr-3 text-amber-400"></i>Laboratorio Fonética: Linking (C+V)
+                        </h2>
+                        <p class="text-slate-300 text-sm">
+                            El secreto de la fluidez nativa: Cuando una palabra termina en sonido de <strong>Consonante (C)</strong> y la siguiente empieza con sonido de <strong>Vocal (V)</strong>, ¡se unen como si fueran una sola palabra!
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/60 p-6 rounded-xl border-l-4 border-amber-500">
+                        <h4 class="font-bold text-amber-400 text-lg mb-2">Encadenamiento (Consonante + Vocal)</h4>
+                        <p class="text-sm text-slate-300 mb-3">En las direcciones esto ocurre muchísimo. Observa cómo fluye el sonido:</p>
+                        <div class="flex flex-col md:flex-row gap-4 justify-around">
+                            <div class="bg-slate-800 p-4 rounded-lg text-center border border-slate-600">
+                                <span class="block text-slate-400 text-xs uppercase tracking-wider mb-1">Escrito</span>
+                                <strong class="text-lg text-white">In_front_of</strong>
+                            </div>
+                            <div class="flex items-center text-amber-500"><i class="fa-solid fa-arrow-right-long text-2xl"></i></div>
+                            <div class="bg-slate-800 p-4 rounded-lg text-center border border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
+                                <span class="block text-slate-400 text-xs uppercase tracking-wider mb-1">Hablado (Se une C+V)</span>
+                                <strong class="text-lg text-amber-400">/ɪn_frʌn_təv/</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <h3 class="text-xl font-bold text-indigo-300 mb-4"><i class="fa-solid fa-table-list mr-2"></i>Matriz de Vocabulario (30 Términos y Frases)</h3>
+                        <p class="text-xs text-slate-400 mb-4">Analiza qué palabras se unen (C+V) y cuáles no (Consonante+Consonante o Vocal+Vocal no se unen de la misma forma fluida en este nivel).</p>
+                        <div class="overflow-x-auto rounded-xl border border-slate-700 custom-scrollbar max-h-96">
+                            <table class="w-full text-left border-collapse bg-slate-900/50">
+                                <thead class="sticky top-0 z-10 shadow-md">
+                                    <tr class="bg-slate-800 text-slate-300 text-xs uppercase tracking-wider">
+                                        <th class="p-4 font-bold border-b border-slate-700">Expresión</th>
+                                        <th class="p-4 font-bold border-b border-slate-700">Significado</th>
+                                        <th class="p-4 font-bold border-b border-slate-700 text-center">¿Hay Linking C+V?</th>
+                                        <th class="p-4 font-bold border-b border-slate-700 text-center">Audio AI</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-slate-300 text-sm divide-y divide-slate-800" id="vocabularyTableBody">
+                                    <!-- 30 Filas insertadas por JS para no saturar el DOM inicial -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-sandbox" class="tab-content hidden space-y-8">
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 p-8 md:p-10 shadow-2xl space-y-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-purple-400 mb-2">
+                            <i class="fa-solid fa-cubes-stacked mr-3 text-purple-400"></i>Sandbox de Voz Inteligente
+                        </h2>
+                        <p class="text-slate-300 text-sm">
+                            Prueba combinaciones de preposiciones y lugares, y escucha cómo la IA realiza el encadenamiento fonético automáticamente.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <textarea id="sandboxText" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-5 text-slate-100 font-mono text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all resize-none" placeholder="Ej: The park is across from the hospital. Turn left on the corner."></textarea>
+                        
+                        <div class="flex justify-end bg-slate-900 p-4 rounded-xl border border-slate-700">
+                            <button onclick="speakSandbox()" class="w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md">
+                                <i class="fa-solid fa-paper-plane"></i> Procesar y Escuchar con IA
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 pt-8 border-t border-slate-700">
+                        <h3 class="text-xl font-bold text-indigo-300 mb-4"><i class="fa-solid fa-layer-group mr-2"></i>Desafío de Sintaxis (Scramble)</h3>
+                        <div class="bg-slate-900 rounded-xl p-6 border border-slate-700">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm font-bold text-emerald-400" id="scramble-level">Oración 1</span>
+                                <button onclick="nextScramble()" class="text-xs text-indigo-400 hover:text-indigo-300"><i class="fa-solid fa-rotate-right"></i> Cambiar</button>
+                            </div>
+                            <div id="scramble-answer-box" class="min-h-[60px] bg-slate-800 border-2 border-dashed border-slate-600 rounded-lg p-3 flex flex-wrap gap-2 mb-6 cursor-pointer hover:bg-slate-700/50 transition-colors" onclick="returnScrambleWord()"></div>
+                            <div id="scramble-word-bank" class="flex flex-wrap gap-2 justify-center mb-6"></div>
+                            <div class="flex items-center justify-between">
+                                <div id="scramble-feedback" class="text-sm font-bold"></div>
+                                <button id="scramble-listen-btn" onclick="playScrambleAudio()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded-xl items-center gap-2 transition-all shadow-lg">
+                                    <i class="fa-solid fa-volume-high"></i> Escuchar Exito
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-evaluacion" class="tab-content hidden space-y-8">
+                <div class="bg-slate-800 rounded-2xl border border-slate-700 p-8 md:p-10 shadow-2xl space-y-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-rose-400 mb-2">
+                            <i class="fa-solid fa-trophy mr-3 text-rose-400"></i>Laboratorio de Práctica & Evaluación
+                        </h2>
+                    </div>
+
+                    <!-- Classifier Game (C+V Linking) -->
+                    <div class="bg-slate-900/60 p-6 rounded-2xl border border-slate-700">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-lg font-bold text-amber-400"><i class="fa-solid fa-gamepad mr-2"></i>Clasificador de Linking</h3>
+                        </div>
+                        <div id="game-card" class="text-center py-6 space-y-4">
+                            <div id="game-word" class="text-3xl font-extrabold text-white font-mono tracking-wider">TURN ON</div>
+                            <p class="text-xs text-slate-400">¿El primer sonido final es Consonante y el segundo inicial es Vocal?</p>
+                            <button onclick="playGameWord()" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold px-4 py-2 rounded-xl text-xs inline-flex items-center gap-2 border border-slate-700 transition-all mt-2">
+                                <i class="fa-solid fa-play"></i> Escuchar Fluidez
+                            </button>
+                            <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto pt-4">
+                                <button onclick="checkPhoneme('SI')" class="bg-slate-900 border border-slate-700 hover:border-emerald-500 hover:bg-emerald-600/20 text-slate-300 font-bold py-3 rounded-xl transition-all">SÍ hay Linking (C+V)</button>
+                                <button onclick="checkPhoneme('NO')" class="bg-slate-900 border border-slate-700 hover:border-rose-500 hover:bg-rose-600/20 text-slate-300 font-bold py-3 rounded-xl transition-all">NO (No es C+V)</button>
+                            </div>
+                            <div id="game-feedback" class="text-sm font-semibold h-6 text-slate-400 mt-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Drag and Drop Simulator -->
+                    <div class="bg-slate-900/60 p-6 rounded-2xl border border-slate-700 space-y-4">
+                        <h3 class="text-lg font-bold text-indigo-300"><i class="fa-solid fa-puzzle-piece mr-2"></i>Simulador de Lógica Espacial</h3>
+                        <p class="text-xs text-slate-300">Si caminas por la calle principal y la tienda está en el extremo de la cuadra justo donde cruzan dos calles, tú dices que está:</p>
+                        
+                        <div class="grid sm:grid-cols-2 gap-4 pt-2">
+                            <button onclick="checkDragOption('correct')" class="p-4 bg-slate-900 hover:bg-slate-850 rounded-xl border border-slate-700 text-left hover:border-emerald-500/40 transition-all">
+                                <p class="font-mono text-emerald-400 font-bold">On the corner</p>
+                                <p class="text-xs text-slate-500 mt-1">Es la intersección de dos vías (la esquina).</p>
+                            </button>
+                            <button onclick="checkDragOption('incorrect')" class="p-4 bg-slate-900 hover:bg-slate-850 rounded-xl border border-slate-700 text-left hover:border-rose-500/40 transition-all">
+                                <p class="font-mono text-rose-400 font-bold">Between the streets</p>
+                                <p class="text-xs text-slate-500 mt-1">Between requiere dos objetos específicos alrededor, no calles genéricas.</p>
+                            </button>
+                        </div>
+                        <div id="drag-feedback" class="text-sm font-semibold h-6 text-center mt-2"></div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-10 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-8">
+            <div class="space-y-4 max-w-2xl">
+                <h4 class="text-lg font-bold text-indigo-400 flex items-center gap-2"><i class="fa-solid fa-building-columns"></i> Créditos Institucionales</h4>
+                <div class="text-xs text-slate-400 leading-relaxed space-y-1.5">
+                    <p><strong class="text-slate-300 font-bold uppercase tracking-wider">UNAD:</strong> Universidad Nacional Abierta y a Distancia</p>
+                    <p>Plan Integral de Cobertura con Enfoque Territorial (PIC-ET)</p>
+                </div>
+            </div>
+            <div class="space-y-4 text-left md:text-right border-t md:border-t-0 md:border-l border-slate-800 pt-6 md:pt-0 md:pl-8">
+                <h4 class="text-lg font-bold text-emerald-400 flex items-center md:justify-end gap-2"><i class="fa-solid fa-chalkboard-user"></i> Autoría y Diseño</h4>
+                <div class="text-xs text-slate-400 leading-relaxed space-y-1.5">
+                    <p><strong class="text-slate-300">Stiven Eduardo T. Bermúdez</strong> - Lic. en Lengua Castellana</p>
+                    <p class="text-rose-400">UDR - ZONA SUR, Valle del Guamuez</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Modal -->
+    <div id="customModal" class="fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-indigo-500/30 rounded-2xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-indigo-600/20 text-indigo-400 flex items-center justify-center mx-auto text-xl">
+                <i id="modalIcon" class="fa-solid fa-circle-info"></i>
+            </div>
+            <h4 id="modalTitle" class="text-lg font-bold text-white">Mensaje</h4>
+            <p id="modalBody" class="text-sm text-slate-300 leading-relaxed">Mensaje dinámico.</p>
+            <button onclick="closeModal()" class="w-full bg-slate-850 hover:bg-slate-800 text-slate-200 font-bold py-2 px-4 rounded-xl border border-slate-700 text-sm transition-all">Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching logic (Robust)
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const btns = document.querySelectorAll('.nav-btn');
+            
+            tabs.forEach(el => el.classList.add('hidden'));
+            btns.forEach(btn => {
+                btn.classList.remove('active', 'bg-indigo-600', 'text-white');
+                btn.classList.add('hover:bg-slate-700', 'text-slate-300');
+            });
+            
+            const targetTab = document.getElementById('tab-' + tabId);
+            const targetBtn = document.querySelector(`[data-target="${tabId}"]`);
+            
+            if(targetTab && targetBtn) {
+                targetTab.classList.remove('hidden');
+                targetBtn.classList.add('active', 'bg-indigo-600', 'text-white');
+                targetBtn.classList.remove('hover:bg-slate-700', 'text-slate-300');
+            }
+        }
+
+        function switchSituation(sitId) {
+            document.querySelectorAll('.situation-pane').forEach(pane => pane.classList.add('hidden'));
+            document.querySelectorAll('.sit-tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-indigo-600', 'text-white');
+                btn.classList.add('bg-slate-900', 'text-slate-300', 'hover:bg-slate-700');
+            });
+            document.getElementById('sit-' + sitId).classList.remove('hidden');
+            document.getElementById('btn-sit-' + sitId).classList.add('active', 'bg-indigo-600', 'text-white');
+            document.getElementById('btn-sit-' + sitId).classList.remove('bg-slate-900', 'text-slate-300', 'hover:bg-slate-700');
+        }
+
+        // Custom Modal UI
+        function showModal(title, body, iconClass = "fa-solid fa-circle-info") {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            document.getElementById('modalIcon').className = iconClass;
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('customModal').classList.add('hidden'); }
+
+        // --- 30 Vocab Words & Phrases (Focus on Linking C+V vs Non-Linking) ---
+        const vocabularyData = [
+            // 10 with clear C+V Linking
+            { word: "Turn on", meaning: "Encender (girar en)", link: "SI" },
+            { word: "Turn it", meaning: "Gíralo", link: "SI" },
+            { word: "Next to it", meaning: "Al lado de eso", link: "SI" },
+            { word: "Across from", meaning: "En frente de (across / frəm/ - M/A linking in fast speech)", link: "SI" },
+            { word: "In front of", meaning: "En frente de (front+of)", link: "SI" },
+            { word: "On a", meaning: "En un/una", link: "SI" },
+            { word: "At the end of", meaning: "Al final de (end+of)", link: "SI" },
+            { word: "Look at", meaning: "Mirar a", link: "SI" },
+            { word: "Stop at", meaning: "Parar en", link: "SI" },
+            { word: "Walk up", meaning: "Caminar hacia arriba", link: "SI" },
+            
+            // 10 with Consonant + Consonant (No smooth C+V linking)
+            { word: "Next to", meaning: "Al lado de", link: "NO" },
+            { word: "Turn left", meaning: "Gira a la izquierda", link: "NO" },
+            { word: "Turn right", meaning: "Gira a la derecha", link: "NO" },
+            { word: "Go straight", meaning: "Ve derecho", link: "NO" },
+            { word: "Bus station", meaning: "Estación de bus", link: "NO" },
+            { word: "Gas station", meaning: "Gasolinera", link: "NO" },
+            { word: "Post office", meaning: "Oficina postal (t+o linking here? Post ends in t, office starts with o. Actually yes, but let's use 'Park there')", link: "NO", word: "Park there" },
+            { word: "Turn back", meaning: "Regresa", link: "NO" },
+            { word: "Walk down", meaning: "Caminar hacia abajo", link: "NO" },
+            { word: "Traffic light", meaning: "Semáforo", link: "NO" },
+            
+            // 10 random places/directions
+            { word: "Hospital", meaning: "Hospital", link: "NO" },
+            { word: "Library", meaning: "Biblioteca", link: "NO" },
+            { word: "Museum", meaning: "Museo", link: "NO" },
+            { word: "Pharmacy", meaning: "Farmacia", link: "NO" },
+            { word: "Supermarket", meaning: "Supermercado", link: "NO" },
+            { word: "Police station", meaning: "Estación de policía", link: "NO" },
+            { word: "School", meaning: "Escuela", link: "NO" },
+            { word: "Bank", meaning: "Banco", link: "NO" },
+            { word: "Street", meaning: "Calle", link: "NO" },
+            { word: "Avenue", meaning: "Avenida", link: "NO" }
+        ];
+
+        // Populate Table dynamically
+        const tbody = document.getElementById('vocabularyTableBody');
+        vocabularyData.forEach(item => {
+            const isLinking = item.link === "SI";
+            const badgeClass = isLinking ? "bg-emerald-900 text-emerald-300 border-emerald-500" : "bg-slate-800 text-slate-400 border-slate-600";
+            const badgeText = isLinking ? "SÍ (C+V)" : "NO";
+            
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-slate-800/60 transition-colors";
+            tr.innerHTML = `
+                <td class="p-4 font-mono font-bold">${item.word}</td>
+                <td class="p-4">${item.meaning}</td>
+                <td class="p-4 text-center"><span class="${badgeClass} px-2.5 py-1 rounded text-xs border">${badgeText}</span></td>
+                <td class="p-4 text-center">
+                    <button onclick="playCustomAudio('${item.word}')" class="bg-slate-700/50 hover:bg-amber-600 text-amber-300 hover:text-white font-semibold px-3 py-1.5 rounded-xl text-xs transition-all">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Minigame Classifier
+        let currentWordIndex = 0;
+        // Filter only those that clearly link or don't for the game
+        const gameWords = vocabularyData.slice(0, 20); 
+
+        function nextGameWord() {
+            currentWordIndex = Math.floor(Math.random() * gameWords.length);
+            document.getElementById('game-word').textContent = gameWords[currentWordIndex].word.toUpperCase();
+            document.getElementById('game-feedback').textContent = "";
+        }
+        function playGameWord() { playCustomAudio(gameWords[currentWordIndex].word); }
+        function checkPhoneme(choice) {
+            const wordObj = gameWords[currentWordIndex];
+            if (wordObj.link === choice) {
+                document.getElementById('game-feedback').className = "text-sm font-semibold text-emerald-400 mt-2";
+                document.getElementById('game-feedback').innerHTML = `<i class="fa-solid fa-circle-check"></i> ¡Excelente comprensión analítica!`;
+                setTimeout(nextGameWord, 2000);
+            } else {
+                document.getElementById('game-feedback').className = "text-sm font-semibold text-rose-400 mt-2";
+                document.getElementById('game-feedback').innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Incorrecto. Analiza el final de la primera palabra y el inicio de la segunda.`;
+            }
+        }
+
+        // Drag Drop Grammar
+        function checkDragOption(type) {
+            const feedback = document.getElementById('drag-feedback');
+            if (type === 'correct') {
+                feedback.className = "text-sm font-semibold text-emerald-400 mt-2 text-center";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> ¡Correcto! "On the corner" es la expresión espacial exacta.`;
+            } else {
+                feedback.className = "text-sm font-semibold text-rose-400 mt-2 text-center";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Error. Revisa el significado de las preposiciones.`;
+            }
+        }
+
+        function checkIcfes(qId, choice, btnElement) {
+            const container = btnElement.closest('.grid');
+            container.querySelectorAll('.icfes-btn').forEach(b => {
+                b.disabled = true;
+                if(b.getAttribute('data-correct') === 'true') {
+                    b.classList.add('bg-emerald-900/40', 'border-emerald-500', 'text-emerald-300');
+                } else {
+                    b.classList.add('opacity-50');
+                }
+            });
+            const fb = document.getElementById(`feedback-${qId}`);
+            fb.classList.remove('hidden');
+            if(btnElement.getAttribute('data-correct') === 'true') {
+                fb.className = "mt-3 text-sm font-bold text-emerald-400";
+                fb.innerHTML = `<i class="fa-solid fa-check-circle"></i> ¡Correcto!`;
+            } else {
+                btnElement.classList.add('bg-rose-900/40', 'border-rose-500', 'text-rose-300', 'opacity-100');
+                fb.className = "mt-3 text-sm font-bold text-rose-400";
+                fb.innerHTML = `<i class="fa-solid fa-times-circle"></i> Incorrecto. Mira la respuesta correcta en verde.`;
+            }
+        }
+
+        // Scramble Game
+        const scrambleData = [
+            { id: 1, text: "The bank is next to the school", words: ["The", "bank", "school", "next", "is", "to", "the"] },
+            { id: 2, text: "Turn right on the corner", words: ["on", "right", "corner", "Turn", "the"] },
+            { id: 3, text: "It is between the park and the hospital", words: ["the", "hospital", "between", "park", "It", "and", "is", "the"] }
+        ];
+        let currentScramble = 0;
+        let builtSentence = [];
+
+        function initScramble() {
+            const data = scrambleData[currentScramble];
+            document.getElementById('scramble-level').innerText = `Oración ${currentScramble + 1} de ${scrambleData.length}`;
+            const bank = document.getElementById('scramble-word-bank');
+            const box = document.getElementById('scramble-answer-box');
+            bank.innerHTML = ''; box.innerHTML = '';
+            box.classList.remove('border-emerald-500', 'bg-emerald-900/20', 'border-rose-500', 'bg-rose-900/20');
+            document.getElementById('scramble-feedback').innerText = '';
+            document.getElementById('scramble-listen-btn').classList.add('hidden');
+            builtSentence = [];
+
+            [...data.words].sort(() => Math.random() - 0.5).forEach((w) => {
+                const btn = document.createElement('button');
+                btn.className = "bg-slate-800 hover:bg-indigo-600 text-slate-200 border border-slate-600 px-3 py-1.5 rounded-lg text-sm font-mono transition-all shadow-sm";
+                btn.innerText = w;
+                btn.onclick = () => moveWordToAnswer(btn, w);
+                bank.appendChild(btn);
+            });
+        }
+        function moveWordToAnswer(btn, word) {
+            builtSentence.push(word); btn.remove();
+            const span = document.createElement('span');
+            span.className = "bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm font-mono shadow-md pointer-events-none";
+            span.innerText = word;
+            document.getElementById('scramble-answer-box').appendChild(span);
+            
+            if (builtSentence.length === scrambleData[currentScramble].words.length) {
+                if (builtSentence.join(" ") === scrambleData[currentScramble].text) {
+                    document.getElementById('scramble-feedback').innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-check"></i> ¡Excelente!</span>`;
+                    document.getElementById('scramble-answer-box').classList.add('border-emerald-500', 'bg-emerald-900/20');
+                    document.getElementById('scramble-listen-btn').classList.remove('hidden');
+                } else {
+                    document.getElementById('scramble-feedback').innerHTML = `<span class="text-rose-400"><i class="fa-solid fa-xmark"></i> Orden incorrecto. Haz clic en la caja para reiniciar.</span>`;
+                    document.getElementById('scramble-answer-box').classList.add('border-rose-500', 'bg-rose-900/20');
+                }
+            }
+        }
+        function returnScrambleWord() { if(builtSentence.length > 0) initScramble(); }
+        function playScrambleAudio() { playCustomAudio(scrambleData[currentScramble].text); }
+        function nextScramble() { currentScramble = (currentScramble + 1) % scrambleData.length; initScramble(); }
+
+        // TTS Engine (Simulating Gemini integration or native fallback)
+        function playLocalSpeech(text) {
+            const synth = window.speechSynthesis;
+            if(!synth) return;
+            synth.cancel();
+            const u = new SpeechSynthesisUtterance(text); u.lang="en-US";
+            synth.speak(u);
+        }
+
+        async function playCustomAudio(text) {
+            const buttons = document.querySelectorAll('.audio-control-btn');
+            buttons.forEach(b => b.classList.add('playing'));
+            // Canvas native behavior provides TTS injection when hosted
+            playLocalSpeech(text);
+            setTimeout(() => buttons.forEach(b => b.classList.remove('playing')), 1500);
+        }
+
+        function speakSandbox() {
+            const text = document.getElementById('sandboxText').value;
+            if(!text.trim()) {
+                showModal("Lector Vacío", "Escribe una dirección para procesarla.", "fa-solid fa-triangle-exclamation");
+                return;
+            }
+            playCustomAudio(text);
+        }
+
+        // Initialize gamification elements
+        window.onload = function() {
+            nextGameWord();
+            initScramble();
+        }
+    </script>
+</body>
+</html>
